@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>초마클 수업 영상</title>
+<title>AI-ACE·BRIDGE 수업 영상</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,10 +22,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 .top h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:900;text-wrap:balance}
 .top h1 b{color:var(--gold)}
 .top p{margin:8px 0 0;color:#fff;font-size:16px;max-width:70ch}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border-radius:8px 8px 0 0;background:rgba(255,255,255,.12);color:#fff;font-weight:700;text-decoration:none;font-size:17px}
+.tabs a small{font-size:14px;font-weight:400}
+.tabs a[aria-selected=true]{background:var(--gold);color:#1F2D5A}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <header class="top">
-  <h1><b>초마클</b> 수업 영상 7편</h1>
-  <p>미래교육상 보조자료 동봉 영상 · 5학년 학생 크롬북 화면 녹화와 교실 촬영 (2026. 12.)</p>
+  <h1>AI-ACE·BRIDGE <b>수업 영상</b></h1>
+  <p>미래교육상 보조자료 동봉 영상 · 5학년 학생 크롬북 화면 녹화와 교실 촬영 (2026.)</p>
+  <nav class="tabs" role="tablist"><a href="#v1" id="t-v" role="tab">초마클 <small>7편</small></a><a href="#z1" id="t-z" role="tab">ZEP 국제 공동 수업 <small>5편</small></a></nav>
 </header>
 
 <style>
@@ -61,39 +67,51 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:bl
     </div>
   </section>
   <ul class="list" id="list"></ul>
-  <p class="note">학생 얼굴 · 이름 · 계정은 나오지 않도록 편집하였습니다. 각 영상은 주소 끝의 #v1 ~ #v7로 바로 열 수 있습니다.</p>
+  <p class="note" id="note"></p>
 </main>
 
 <script>
 {
-const V=[
- {g:'연습',t:'연습 1',s:'질문 듣고 대답하기',d:'AI가 묻는 질문을 듣고 그림을 보며 영어로 대답하면, AI가 말소리를 듣고 판정합니다.',m:'0:32'},
- {g:'연습',t:'연습 2',s:'질문 먼저, 그다음 대답하기',d:'묻는 말과 대답을 모두 학생이 말합니다. 틀리면 빈칸 단서를 보고 다시 말해 통과합니다.',m:'0:31'},
- {g:'연습',t:'연습 3',s:'한국어 보고 영어 질문 만들기',d:'한국어 뜻만 보고 영어 질문을 스스로 만들어 말합니다.',m:'0:37'},
- {g:'힌트',t:'힌트 1',s:'빈칸 단서',d:'맞게 말한 단어는 남기고, 빠진 부분만 빈칸으로 보여 주어 다시 도전하게 합니다.',m:'0:30'},
- {g:'힌트',t:'힌트 2',s:'이어 말하기',d:'문장을 덩어리로 나눠 들려주고, 한 덩어리씩 따라 말한 뒤 혼자 다시 말합니다.',m:'0:42'},
- {g:'힌트',t:'힌트 3',s:'짧게 끊어 말하기',d:'막힌 부분만 짧은 덩어리로 연습한 뒤 문장으로 이어 말하고 통과합니다.',m:'0:56'},
- {g:'대화',t:'AI Talk',s:'AI와 영어로 대화하기',d:'연습에서 헷갈린 단어로 대화를 시작하고, 역할을 바꿔 학생이 AI에게 질문합니다.',m:'1:07'}
-];
+const SETS={
+v:{dir:'v',note:'학생 얼굴 · 이름 · 계정은 나오지 않도록 편집하였습니다. 각 영상은 주소 끝의 #v1 ~ #v7로 바로 열 수 있습니다.',items:[
+ {g:'단계별 연습',t:'연습 1',s:'질문 듣고 대답하기',d:'AI가 묻는 질문을 듣고 그림을 보며 영어로 대답하면, AI가 말소리를 듣고 판정합니다.',m:'0:32'},
+ {g:'단계별 연습',t:'연습 2',s:'질문 먼저, 그다음 대답하기',d:'묻는 말과 대답을 모두 학생이 말합니다. 틀리면 빈칸 단서를 보고 다시 말해 통과합니다.',m:'0:31'},
+ {g:'단계별 연습',t:'연습 3',s:'한국어 보고 영어 질문 만들기',d:'한국어 뜻만 보고 영어 질문을 스스로 만들어 말합니다.',m:'0:37'},
+ {g:'막혔을 때 힌트',t:'힌트 1',s:'빈칸 단서',d:'맞게 말한 단어는 남기고, 빠진 부분만 빈칸으로 보여 주어 다시 도전하게 합니다.',m:'0:30'},
+ {g:'막혔을 때 힌트',t:'힌트 2',s:'이어 말하기',d:'문장을 덩어리로 나눠 들려주고, 한 덩어리씩 따라 말한 뒤 혼자 다시 말합니다.',m:'0:42'},
+ {g:'막혔을 때 힌트',t:'힌트 3',s:'짧게 끊어 말하기',d:'막힌 부분만 짧은 덩어리로 연습한 뒤 문장으로 이어 말하고 통과합니다.',m:'0:56'},
+ {g:'대화',t:'AI Talk',s:'AI와 영어로 대화하기',d:'연습에서 헷갈린 단어로 대화를 시작하고, 역할을 바꿔 학생이 AI에게 질문합니다.',m:'1:07'}]},
+z:{dir:'z',note:'학생 이름 · 얼굴, 해외 학생 닉네임과 화상 화면, 유명인 사진은 흐리게 처리하였습니다. 각 영상은 주소 끝의 #z1 ~ #z5로 바로 열 수 있습니다.',items:[
+ {g:'ZEP 국제 공동 수업',t:'1단원',s:'내 AI 친구 소개하기',d:'웹 앱으로 넓혀 쓴 AI 친구 소개 글을 자기 자리 크롬북에서 ZEP 발표자료로 띄우고 말레이시아 친구들에게 발표합니다.',m:'0:22'},
+ {g:'ZEP 국제 공동 수업',t:'3단원',s:'우리 지역 공공장소 소개하기',d:'용두산공원을 소개하고 Can I ~?로 말레이시아 친구들과 묻고 답합니다.',m:'0:09'},
+ {g:'ZEP 국제 공동 수업',t:'4단원',s:'물건 주인 묻고 답하기',d:'배드민턴 라켓을 소개하고 Whose ~ is this?로 주인을 묻고 답합니다.',m:'0:17'},
+ {g:'ZEP 국제 공동 수업',t:'8단원',s:'K-food 소개하기',d:'김치볶음밥을 I’d like to introduce ~로 소개합니다.',m:'0:09'},
+ {g:'ZEP 국제 공동 수업',t:'9단원',s:'부산 물건 값 묻고 답하기',d:'초코파이 값을 How much are ~?로 묻고 답하며 부산의 편의점을 소개합니다.',m:'0:29'}]}};
+let set='v',V=SETS.v.items;
 const vid=document.getElementById('vid'),list=document.getElementById('list'),now=document.getElementById('now'),desc=document.getElementById('desc');
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let last='';
-list.innerHTML=V.map((v,i)=>{const h=v.g!==last?`<li class="grp">${esc(v.g==='연습'?'단계별 연습':v.g==='힌트'?'막혔을 때 힌트':'대화')}</li>`:'';last=v.g;
- return h+`<li><a class="item" href="#v${i+1}" id="i${i+1}"><img src="v/${i+1}.jpg" alt="" loading="lazy"><span><b>영상 ${i+1} · ${esc(v.t)}</b><small>${esc(v.s)} · ${esc(v.m)}</small></span></a></li>`}).join('');
 let cur=0;
-function show(i,play){
-  cur=Math.max(0,Math.min(V.length-1,i));const v=V[cur];
-  if(!vid.src.endsWith(`v/${cur+1}.mp4`)){vid.poster=`v/${cur+1}.jpg`;vid.src=`v/${cur+1}.mp4`}
+function render(){
+  let last='';V=SETS[set].items;
+  list.innerHTML=V.map((v,i)=>{const h=v.g!==last?`<li class="grp">${esc(v.g)}</li>`:'';last=v.g;
+   return h+`<li><a class="item" href="#${set}${i+1}"><img src="${SETS[set].dir}/${i+1}.jpg" alt="" loading="lazy"><span><b>영상 ${i+1} · ${esc(v.t)}</b><small>${esc(v.s)} · ${esc(v.m)}</small></span></a></li>`}).join('');
+  document.getElementById('note').textContent=SETS[set].note;
+  document.getElementById('t-v').setAttribute('aria-selected',set==='v');document.getElementById('t-z').setAttribute('aria-selected',set==='z');
+}
+function show(s,i,play){
+  if(s!==set){set=s;render()}
+  cur=Math.max(0,Math.min(V.length-1,i));const v=V[cur],src=`${SETS[set].dir}/${cur+1}.mp4`;
+  if(!vid.src.endsWith(src)){vid.poster=`${SETS[set].dir}/${cur+1}.jpg`;vid.src=src}
   now.innerHTML=`<span>영상 ${cur+1}</span>${esc(v.t)} · ${esc(v.s)}`;desc.textContent=v.d;
   document.querySelectorAll('.item').forEach((a,k)=>a.setAttribute('aria-current',k===cur?'true':'false'));
   if(play){const p=vid.play();if(p&&p.catch)p.catch(()=>{})}
 }
-const fromHash=()=>{const m=/^#v([1-7])$/.exec(location.hash);return m?+m[1]-1:0};
-show(fromHash(),false);
-addEventListener('hashchange',()=>show(fromHash(),true));
-document.getElementById('prev').onclick=()=>{location.hash='v'+Math.max(1,cur);};
-document.getElementById('next').onclick=()=>{location.hash='v'+Math.min(V.length,cur+2);};
-vid.addEventListener('ended',()=>{if(cur<V.length-1)location.hash='v'+(cur+2)});
+const parse=()=>{const m=/^#([vz])([1-9])$/.exec(location.hash);return m?[m[1],+m[2]-1]:['v',0]};
+render();show(...parse(),false);
+addEventListener('hashchange',()=>show(...parse(),true));
+document.getElementById('prev').onclick=()=>{location.hash=set+Math.max(1,cur);};
+document.getElementById('next').onclick=()=>{location.hash=set+Math.min(V.length,cur+2);};
+vid.addEventListener('ended',()=>{if(cur<V.length-1)location.hash=set+(cur+2)});
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('video'))return;if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click()});
 }
 </script>

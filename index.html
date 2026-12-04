@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>초마클 수업 영상</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 수업 기록 열람실 · IDEA: 교실 TV 앞 재생 목록 · PICTURE: 큰 플레이어
+   COLOUR: 남색 #1F2D5A + 노랑 #FFC107 (영상 자막과 같은 색) · TYPE: Noto Sans KR · LAYOUT: 플레이어 + 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10162b);--ink:light-dark(#000000,#f2f4fa);--navy:#1F2D5A;--gold:#FFC107;--line:light-dark(#d9deea,#2a3560);--card:light-dark(#f5f7fc,#18213f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) clamp(18px,2.5vw,28px)}
+.top h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:900;text-wrap:balance}
+.top h1 b{color:var(--gold)}
+.top p{margin:8px 0 0;color:#fff;font-size:16px;max-width:70ch}
+</style>
+<header class="top">
+  <h1><b>초마클</b> 수업 영상 7편</h1>
+  <p>미래교육상 보조자료 동봉 영상 · 5학년 학생 크롬북 화면 녹화와 교실 촬영 (2026. 12.)</p>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.player{position:sticky;top:16px;align-self:start}
+@media(max-width:900px){.player{position:static}}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block}
+.now{margin:14px 0 4px;font-size:clamp(20px,2.4vw,26px);line-height:1.25;font-weight:900}
+.now span{display:inline-block;background:var(--gold);color:#1F2D5A;border-radius:6px;padding:0 8px;margin-right:8px;font-size:.8em;vertical-align:2px}
+.desc{margin:0;font-size:16px}
+.nav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nav button{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--navy);background:var(--bg);color:var(--ink);font:700 16px 'Noto Sans KR',sans-serif;cursor:pointer}
+:root[data-theme=dark] .nav button{border-color:var(--gold)}
+.nav button:focus-visible,.item:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:10px;border:2px solid transparent;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.item img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:#000}
+.item b{display:block;font-size:16px;line-height:1.3}
+.item small{font-size:14px}
+.item[aria-current=true]{border-color:var(--gold);background:light-dark(#fff8e1,#26305a)}
+.grp{font-weight:900;font-size:14px;margin:6px 0 -2px}
+.note{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+</style>
+<main class="wrap">
+  <section class="player">
+    <video id="vid" controls playsinline preload="metadata" poster="v/1.jpg" src="v/1.mp4"></video>
+    <h2 class="now" id="now"></h2>
+    <p class="desc" id="desc"></p>
+    <div class="nav">
+      <button id="prev" type="button">◀ 이전 영상</button>
+      <button id="next" type="button">다음 영상 ▶</button>
+    </div>
+  </section>
+  <ul class="list" id="list"></ul>
+  <p class="note">학생 얼굴 · 이름 · 계정은 나오지 않도록 편집하였습니다. 각 영상은 주소 끝의 #v1 ~ #v7로 바로 열 수 있습니다.</p>
+</main>
+
+<script>
+{
+const V=[
+ {g:'연습',t:'연습 1',s:'질문 듣고 대답하기',d:'AI가 묻는 질문을 듣고 그림을 보며 영어로 대답하면, AI가 말소리를 듣고 판정합니다.',m:'0:32'},
+ {g:'연습',t:'연습 2',s:'질문 먼저, 그다음 대답하기',d:'묻는 말과 대답을 모두 학생이 말합니다. 틀리면 빈칸 단서를 보고 다시 말해 통과합니다.',m:'0:31'},
+ {g:'연습',t:'연습 3',s:'한국어 보고 영어 질문 만들기',d:'한국어 뜻만 보고 영어 질문을 스스로 만들어 말합니다.',m:'0:37'},
+ {g:'힌트',t:'힌트 1',s:'빈칸 단서',d:'맞게 말한 단어는 남기고, 빠진 부분만 빈칸으로 보여 주어 다시 도전하게 합니다.',m:'0:30'},
+ {g:'힌트',t:'힌트 2',s:'이어 말하기',d:'문장을 덩어리로 나눠 들려주고, 한 덩어리씩 따라 말한 뒤 혼자 다시 말합니다.',m:'0:42'},
+ {g:'힌트',t:'힌트 3',s:'짧게 끊어 말하기',d:'막힌 부분만 짧은 덩어리로 연습한 뒤 문장으로 이어 말하고 통과합니다.',m:'0:56'},
+ {g:'대화',t:'AI Talk',s:'AI와 영어로 대화하기',d:'연습에서 헷갈린 단어로 대화를 시작하고, 역할을 바꿔 학생이 AI에게 질문합니다.',m:'1:07'}
+];
+const vid=document.getElementById('vid'),list=document.getElementById('list'),now=document.getElementById('now'),desc=document.getElementById('desc');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='';
+list.innerHTML=V.map((v,i)=>{const h=v.g!==last?`<li class="grp">${esc(v.g==='연습'?'단계별 연습':v.g==='힌트'?'막혔을 때 힌트':'대화')}</li>`:'';last=v.g;
+ return h+`<li><a class="item" href="#v${i+1}" id="i${i+1}"><img src="v/${i+1}.jpg" alt="" loading="lazy"><span><b>영상 ${i+1} · ${esc(v.t)}</b><small>${esc(v.s)} · ${esc(v.m)}</small></span></a></li>`}).join('');
+let cur=0;
+function show(i,play){
+  cur=Math.max(0,Math.min(V.length-1,i));const v=V[cur];
+  if(!vid.src.endsWith(`v/${cur+1}.mp4`)){vid.poster=`v/${cur+1}.jpg`;vid.src=`v/${cur+1}.mp4`}
+  now.innerHTML=`<span>영상 ${cur+1}</span>${esc(v.t)} · ${esc(v.s)}`;desc.textContent=v.d;
+  document.querySelectorAll('.item').forEach((a,k)=>a.setAttribute('aria-current',k===cur?'true':'false'));
+  if(play){const p=vid.play();if(p&&p.catch)p.catch(()=>{})}
+}
+const fromHash=()=>{const m=/^#v([1-7])$/.exec(location.hash);return m?+m[1]-1:0};
+show(fromHash(),false);
+addEventListener('hashchange',()=>show(fromHash(),true));
+document.getElementById('prev').onclick=()=>{location.hash='v'+Math.max(1,cur);};
+document.getElementById('next').onclick=()=>{location.hash='v'+Math.min(V.length,cur+2);};
+vid.addEventListener('ended',()=>{if(cur<V.length-1)location.hash='v'+(cur+2)});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('video'))return;if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click()});
+}
+</script>
+</body>
+</html>
